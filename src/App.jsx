@@ -23,211 +23,181 @@ const initialMachineStates = {};
 ].forEach(({ linea, machines }) => {
   machines.forEach((m, index) => {
     const id = `${linea}-${m}-${index}`;
-    // ¡CAMBIO! Ahora guardamos el ID de la falla activa
     initialMachineStates[id] = { status: 'normal', currentFailureId: null, name: m, linea };
   });
 });
 
-// --- Estilos CSS (No cambian) ---
+// --- Estilos CSS (No cambian, solo añadí "textarea") ---
 const styles = {
-  container: {
-    minHeight: '100vh',
-    backgroundColor: '#f4f4f5',
-    color: '#18181b',
-    padding: '24px',
-    fontFamily: 'sans-serif',
-    width: '100vw',
-    boxSizing: 'border-box',
-  },
-  header: {
-    fontSize: '2rem',
-    fontWeight: 'bold',
-    marginBottom: '24px',
-    textAlign: 'center',
-  },
+  // ... (Todos tus estilos anteriores de 'container' a 'closeButton' van aquí) ...
+  // (Pega todos tus estilos aquí para ahorrar espacio)
+  container: { minHeight: '100vh', backgroundColor: '#f4f4f5', color: '#18181b', padding: '24px', fontFamily: 'sans-serif', width: '100vw', boxSizing: 'border-box' },
+  header: { fontSize: '2rem', fontWeight: 'bold', marginBottom: '24px', textAlign: 'center' },
   lineContainer: { marginBottom: '80px' },
-  lineHeader: {
-    fontSize: '1.5rem',
-    fontWeight: '600',
-    marginBottom: '16px',
-    textAlign: 'center',
-  },
-  machinesFlex: {
-    display: 'flex',
-    gap: '16px',
-    flexWrap: 'wrap',
-  },
-  machineButton: {
-    border: '1px solid #d4d4d8',
-    borderRadius: '12px',
-    padding: '24px',
-    boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-    cursor: 'pointer',
-    fontWeight: '500',
-    fontSize: '1rem',
-    flexGrow: 1,
-    flexBasis: '150px',
-    textAlign: 'center',
-  },
-  popupOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  popupContent: {
-    backgroundColor: 'white',
-    padding: '32px',
-    borderRadius: '12px',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-  },
-  popupHeader: {
-    fontSize: '1.25rem',
-    fontWeight: 'bold',
-    marginBottom: '16px',
-    textAlign: 'center',
-  },
-  failButton: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  lineHeader: { fontSize: '1.5rem', fontWeight: '600', marginBottom: '16px', textAlign: 'center' },
+  machinesFlex: { display: 'flex', gap: '16px', flexWrap: 'wrap' },
+  machineButton: { border: '1px solid #d4d4d8', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', cursor: 'pointer', fontWeight: '500', fontSize: '1rem', flexGrow: 1, flexBasis: '150px', textAlign: 'center' },
+  popupOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 10 },
+  popupContent: { backgroundColor: 'white', padding: '32px', borderRadius: '12px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', minWidth: '300px' },
+  popupHeader: { fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', textAlign: 'center' },
+  failButton: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minWidth: '250px', gap: '8px', border: '1px solid #d4d4d8', borderRadius: '8px', padding: '16px', marginBottom: '10px', cursor: 'pointer', backgroundColor: 'white', textAlign: 'center', color: '#000000', fontSize: '1rem' },
+  closeButton: { marginTop: '24px', color: '#71717a', cursor: 'pointer', backgroundColor: 'transparent', border: 'none', fontSize: '1rem', width: '100%', textAlign: 'center' },
+  
+  // --- ¡NUEVOS ESTILOS PARA EL POPUP DE DETALLES! ---
+  textarea: {
     width: '100%',
-    minWidth: '250px',
-    gap: '8px',
+    minHeight: '100px',
     border: '1px solid #d4d4d8',
     borderRadius: '8px',
-    padding: '16px',
-    marginBottom: '10px',
-    cursor: 'pointer',
-    backgroundColor: 'white',
-    textAlign: 'center',
-    color: '#000000',
-    fontSize: '1rem',
+    padding: '8px',
+    fontSize: '0.9rem',
+    fontFamily: 'sans-serif',
   },
-  closeButton: {
-    marginTop: '24px',
-    color: '#71717a',
-    cursor: 'pointer',
-    backgroundColor: 'transparent',
-    border: 'none',
-    fontSize: '1rem',
+  saveButton: {
     width: '100%',
-    textAlign: 'center',
-  },
+    backgroundColor: '#22c55e', // Verde
+    color: 'white',
+    padding: '12px',
+    borderRadius: '8px',
+    border: 'none',
+    cursor: 'pointer',
+    fontSize: '1rem',
+    fontWeight: 'bold',
+    marginTop: '16px',
+  }
 };
 // --- FIN DE ESTILOS ---
 
 
 export default function SMTLayout() {
-  const [popupMachine, setPopupMachine] = useState(null);
+  const [popupMachine, setPopupMachine] = useState(null); // Popup de "Reportar Falla"
   const [machineStates, setMachineStates] = useState(initialMachineStates);
   const [isSending, setIsSending] = useState(false);
 
+  // --- ¡NUEVOS ESTADOS PARA EL POPUP DE DETALLES! ---
+  const [detailsPopupOpen, setDetailsPopupOpen] = useState(false); // ¿Está abierto el popup de detalles?
+  const [failureDetails, setFailureDetails] = useState(""); // El texto que el usuario escribe
+  const [closingMachineId, setClosingMachineId] = useState(null); // Qué máquina estamos cerrando
+  // --- FIN DE NUEVOS ESTADOS ---
+
+
   // =================================================================
-  // --- ¡CAMBIO 1: handleMachineClick (para cerrar fallas)! ---
+  // --- ¡CAMBIO 1: handleMachineClick! ---
+  // --- Ahora solo ABRE el popup de detalles si está rojo ---
   // =================================================================
   const handleMachineClick = (linea, maquina, index) => {
     const id = `${linea}-${maquina}-${index}`;
     const machine = machineStates[id];
 
     if (machine.status === 'normal') {
-      // 1. SI ESTÁ VERDE: Abre el popup para reportar una falla
+      // 1. SI ESTÁ VERDE: Abre el popup para reportar una falla (como antes)
       setPopupMachine(id);
     } else {
-      // 2. SI ESTÁ ROJO: Resetea a verde Y envía el reporte de "END"
-      
-      // Obtenemos el "Número de Ticket" que vamos a cerrar
-      const failureIdToClose = machine.currentFailureId;
-      
-      // Si no hay ticket (raro), simplemente resetea
-      if (!failureIdToClose) {
-         setMachineStates(prev => ({ ...prev, [id]: { ...prev[id], status: 'normal', currentFailureId: null } }));
-         setPopupMachine(null);
-         return; // Salimos
-      }
-
-      const eventPayload = {
-        failureId: failureIdToClose, // <-- ¡El ID del ticket!
-        accion: "END"                // <-- ¡La nueva acción!
-      };
-
-      // Reseteamos el estado visual a verde INMEDIATAMENTE
-      setMachineStates(prev => ({
-        ...prev,
-        [id]: {
-          ...prev[id],
-          status: 'normal',
-          currentFailureId: null // Limpiamos el ticket
-        }
-      }));
-      setPopupMachine(null);
-
-      // Ahora, enviamos el reporte de "END" a Google Sheets
-      fetch(MI_BUZON_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(eventPayload)
-      })
-      .catch(error => {
-        console.warn('Reporte de "END" enviado (modo no-cors), ignorando error.', error);
-      });
+      // 2. SI ESTÁ ROJO: Guarda el ID y ABRE EL POPUP DE DETALLES
+      setClosingMachineId(id); // Guarda qué máquina estamos cerrando
+      setDetailsPopupOpen(true); // Abre el nuevo popup
     }
   };
   // =================================================================
   // --- FIN DE handleMachineClick ---
-  // =M================================================================
+  // =================================================================
 
   // =================================================================
-  // --- ¡CAMBIO 2: handleFailSelection (para iniciar fallas)! ---
+  // --- ¡NUEVA FUNCIÓN! handleDetailsSubmit ---
+  // --- Se llama al guardar los detalles de la falla cerrada ---
   // =================================================================
-  const handleFailSelection = (machineId, failType) => {
-    setIsSending(true);
+  const handleDetailsSubmit = () => {
+    if (!closingMachineId) return; // No debería pasar, pero por si acaso
 
-    // 1. ¡Creamos el "Número de Ticket" único!
-    const failureId = `${machineId}-${new Date().getTime()}`;
+    const machine = machineStates[closingMachineId];
+    const failureIdToClose = machine.currentFailureId;
+
+    // Si no hay ticket (raro), simplemente resetea
+    if (!failureIdToClose) {
+       setMachineStates(prev => ({ ...prev, [closingMachineId]: { ...prev[closingMachineId], status: 'normal', currentFailureId: null } }));
+       handleDetailsPopupClose();
+       return;
+    }
 
     const eventPayload = {
-      failureId: failureId, // <-- ¡El ID del ticket!
-      linea: machineStates[machineId].linea,
-      maquina: machineStates[machineId].name,
-      tipo_falla: failType.label,
-      accion: "START" // <-- ¡La nueva acción!
+      failureId: failureIdToClose,    // El ID del ticket
+      accion: "END",                  // La acción de cerrar
+      details: failureDetails         // ¡Los nuevos detalles!
     };
 
-    // 2. "Actualización Optimista": Ponemos el botón en rojo
-    // Y guardamos el "Número de Ticket" en el estado de la máquina
+    // 1. Reseteamos el estado visual a verde INMEDIATAMENTE
     setMachineStates(prev => ({
       ...prev,
-      [machineId]: {
-        ...prev[machineId],
-        status: 'alert',
-        currentFailureId: failureId // <-- ¡Guardamos el ticket!
+      [closingMachineId]: {
+        ...prev[closingMachineId],
+        status: 'normal',
+        currentFailureId: null // Limpiamos el ticket
       }
     }));
     
-    // 3. Cerramos el popup
-    setPopupMachine(null);
-    setIsSending(false);
+    // 2. Cerramos el popup
+    handleDetailsPopupClose();
 
-    // 4. "Dispara y Olvida": Enviamos los datos usando 'no-cors'.
+    // 3. Enviamos el reporte de "END" (con detalles) a Google Sheets
     fetch(MI_BUZON_URL, {
       method: 'POST',
-      mode: 'no-cors', 
+      mode: 'no-cors',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(eventPayload)
     })
     .catch(error => {
-      console.warn('Reporte de "START" enviado (modo no-cors), ignorando error.', error);
+      console.warn('Reporte de "END" (con detalles) enviado (modo no-cors).', error);
+    });
+  };
+  
+  // ¡NUEVA FUNCIÓN! Para cerrar el popup de detalles
+  const handleDetailsPopupClose = () => {
+    setDetailsPopupOpen(false);
+    setFailureDetails(""); // Limpia el texto
+    setClosingMachineId(null);
+  };
+  // =================================================================
+  // --- FIN DE NUEVAS FUNCIONES ---
+  // =================================================================
+
+
+  // =================================================================
+  // --- handleFailSelection (para iniciar fallas) - Sin Cambios ---
+  // =================================================================
+  const handleFailSelection = (machineId, failType) => {
+    setIsSending(true);
+    const failureId = `${machineId}-${new Date().getTime()}`;
+
+    const eventPayload = {
+      failureId: failureId,
+      linea: machineStates[machineId].linea,
+      maquina: machineStates[machineId].name,
+      tipo_falla: failType.label,
+      accion: "START"
+    };
+
+    setMachineStates(prev => ({
+      ...prev,
+      [machineId]: {
+        ...prev[machineId],
+        status: 'alert',
+        currentFailureId: failureId 
+      }
+    }));
+    
+    setPopupMachine(null);
+    setIsSending(false);
+
+    fetch(MI_BUZON_URL, {
+      method: 'POST',
+      mode: 'no-cors', 
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(eventPayload)
+    })
+    .catch(error => {
+      console.warn('Reporte de "START" enviado (modo no-cors).', error);
     });
   };
   // =================================================================
@@ -269,6 +239,7 @@ export default function SMTLayout() {
       {renderLine('LINE 1', machinesL1)}
       {renderLine('LINE 2', machinesL2)}
 
+      {/* POPUP 1: REPORTAR NUEVA FALLA (Sin cambios) */}
       {popupMachine && (
         <div style={styles.popupOverlay}>
           <div style={styles.popupContent}>
@@ -297,6 +268,35 @@ export default function SMTLayout() {
           </div>
         </div>
       )}
+      
+      {/* ============================================== */}
+      {/* --- ¡NUEVO POPUP! AÑADIR DETALLES AL CERRAR --- */}
+      {/* ============================================== */}
+      {detailsPopupOpen && (
+        <div style={styles.popupOverlay}>
+          <div style={styles.popupContent}>
+            <h3 style={styles.popupHeader}>
+              Añadir detalles para {closingMachineId ? machineStates[closingMachineId].name : ''}
+            </h3>
+            <p style={{marginBottom: '10px', fontSize: '0.9rem', color: '#555'}}>
+              Describe la acción correctiva:
+            </p>
+            <textarea
+              style={styles.textarea}
+              value={failureDetails}
+              onChange={(e) => setFailureDetails(e.target.value)}
+              placeholder="Ej: Se reemplazó el sensor de paro..."
+            />
+            <button style={styles.saveButton} onClick={handleDetailsSubmit}>
+              Guardar y Cerrar Falla
+            </button>
+            <button style={styles.closeButton} onClick={handleDetailsPopupClose}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
