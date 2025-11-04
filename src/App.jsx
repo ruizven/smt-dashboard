@@ -1,5 +1,5 @@
 // PASO 1: Pega tu URL de Apps Script (la 100% NUEVA que acabas de copiar)
-const MI_BUZON_URL = "https://script.google.com/macros/s/AKfycbyTwXQokAN1Nel2Wt34Y4-4h7oSTMfOpFxSSEmNx8CEyyiJxi36uXfx9nVXT1yPjaZe/exec";
+const MI_BUZON_URL = "https://script.google.com/macros/s/AKfycbzRzTElyYlEyx9HZcalJeK8fvAS7llzer7ucsDMVkzz89KRSpETp1udfdE9GkAaxPvm/exec";
 
 // ----- NO CAMBIES NADA DEBAJO DE ESTA LÍNEA -----
 
